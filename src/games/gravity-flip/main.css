@@ -1,0 +1,62 @@
+/** 重力翻牌页面样式：只负责画布居中与启动兜底，不污染主游戏样式 */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #07111f;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #eaf7ff;
+}
+
+#stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+}
+
+#c {
+  display: block;
+  touch-action: none;
+}
+
+.boot-error {
+  max-width: 420px;
+  padding: 28px;
+  text-align: center;
+  background: #0c1b31;
+  border: 1px solid #26405f;
+  border-radius: 14px;
+}
+
+.boot-error h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.boot-error p {
+  margin: 0 0 18px;
+  color: #8fa6c4;
+  font-size: 14px;
+}
+
+.boot-error .btn {
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #59e6ff;
+  color: #07111f;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}

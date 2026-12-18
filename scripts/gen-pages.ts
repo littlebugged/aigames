@@ -26,7 +26,7 @@ import { WEAPONS } from '../src/data/weapons'
 import { KILLS_PER_CORE } from '../src/game/progress'
 import { dyn, tIn } from '../src/i18n'
 import { passiveIcon, uiIcon, weaponIcon } from '../src/ui/icons'
-import { PAGE_KEYS, SITE_URL, pageFile, pagePath, type PageKey, type SiteLang } from './site'
+import { GAME_KEYS, PAGE_KEYS, SITE_URL, pageFile, pagePath, type PageKey, type SiteLang } from './site'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 /** 被动道具的最高等级（个别道具更低，以表格里的“最高等级”为准） */
@@ -116,7 +116,7 @@ const ZH: Copy = {
   htmlLang: 'zh-CN',
   locale: 'zh_CN',
   ogLocaleAlt: 'en_US',
-  nav: { home: '开始游戏', guide: '游戏指南', about: '关于', privacy: '隐私政策' },
+  nav: { home: '开始游戏', guide: '游戏指南', about: '关于', privacy: '隐私政策', 'gravity-flip': '重力翻牌' },
   switchLabel: 'English',
   siteName: '霓虹浪涌 NEON SURGE',
   home: {
@@ -320,7 +320,7 @@ const EN: Copy = {
   htmlLang: 'en',
   locale: 'en_US',
   ogLocaleAlt: 'zh_CN',
-  nav: { home: 'Play', guide: 'Guide', about: 'About', privacy: 'Privacy' },
+  nav: { home: 'Play', guide: 'Guide', about: 'About', privacy: 'Privacy', 'gravity-flip': 'Gravity Flip' },
   switchLabel: '中文',
   siteName: 'NEON SURGE',
   home: {
@@ -917,6 +917,41 @@ function notFoundPage(): string {
 `
 }
 
+// ───────────────────────── 小游戏页（重力翻牌） ─────────────────────────
+
+const GF_PAGE: Record<SiteLang, { title: string; desc: string; noscript: string }> = {
+  zh: {
+    title: '重力翻牌 — 在线玩，无需下载 | 霓虹浪涌',
+    desc: '重力翻牌是一款纯浏览器重力解谜小游戏：翻转上下左右，让能量块绕过墙停在星门上。无需下载，打开即玩。',
+    noscript: '重力翻牌需要开启 JavaScript 才能运行。',
+  },
+  en: {
+    title: 'Gravity Flip — Play in your browser | NEON SURGE',
+    desc: 'Gravity Flip is a browser gravity puzzle: flip gravity in four directions and park every block on a gate. No download, just play.',
+    noscript: 'Gravity Flip needs JavaScript enabled to run.',
+  },
+}
+
+function gamePage(l: SiteLang): string {
+  const c = COPY[l]
+  const g = GF_PAGE[l]
+  return `<!doctype html>
+<html lang="${c.htmlLang}">
+<head>
+${head(l, 'gravity-flip', { title: g.title, desc: g.desc })}
+</head>
+<body>
+<div id="stage" class="stage">
+<canvas id="c" role="img" aria-label="${esc(c.nav['gravity-flip'])}"></canvas>
+<div id="ui"></div>
+<noscript><div class="noscript">${esc(g.noscript)}</div></noscript>
+</div>
+<script type="module" src="/src/games/gravity-flip/main.ts"></script>
+</body>
+</html>
+`
+}
+
 // ───────────────────────── sitemap / robots ─────────────────────────
 
 function sitemap(): string {
@@ -961,8 +996,9 @@ for (const l of ['zh', 'en'] as SiteLang[]) {
   write(pageFile(l, 'guide'), guidePage(l))
   write(pageFile(l, 'about'), aboutPage(l))
   write(pageFile(l, 'privacy'), privacyPage(l))
+  for (const g of GAME_KEYS) write(pageFile(l, g), gamePage(l))
 }
 write('404.html', notFoundPage())
 write('public/sitemap.xml', sitemap())
 write('public/robots.txt', robots())
-console.log(`gen-pages: ${PAGE_KEYS.length * 2 + 1} pages + sitemap + robots`)
+console.log(`gen-pages: ${PAGE_KEYS.length * 2 + GAME_KEYS.length * 2 + 1} pages + sitemap + robots`)

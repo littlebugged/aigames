@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
-import { HTML_ENTRIES } from './scripts/site.ts'
+import { GAME_KEYS, HTML_ENTRIES } from './scripts/site.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
@@ -35,7 +35,7 @@ function releaseFiles(): Plugin {
         .filter((f) => /\.(js|css|woff2)$/.test(f))
         .filter((f) => existsSync(resolve(dir, f)))
         .map((f) => `/${f}`)
-      const precache = ['/', '/en/', ...assets]
+      const precache = ['/', '/en/', ...GAME_KEYS.map((g) => `/games/${g}/`), ...GAME_KEYS.map((g) => `/en/games/${g}/`), ...assets]
       const tpl = readFileSync(resolve(root, 'scripts/sw.template.js'), 'utf8')
       writeFileSync(resolve(dir, 'sw.js'), tpl.replace('__BUILD_ID__', BUILD_ID).replace('__PRECACHE__', JSON.stringify(precache)))
       writeFileSync(resolve(dir, 'version.json'), JSON.stringify({ id: BUILD_ID, builtAt: new Date().toISOString() }))
